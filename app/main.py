@@ -3742,6 +3742,11 @@ async def setup_page() -> FileResponse:
     return FileResponse(settings.frontend_dir / "setup.html", media_type="text/html")
 
 
+@app.get("/firstrun")
+async def firstrun_page() -> FileResponse:
+    return FileResponse(settings.frontend_dir / "firstrun.html", media_type="text/html")
+
+
 @app.get("/api/avatar")
 async def avatar() -> FileResponse:
     path, media_type = _avatar_path()

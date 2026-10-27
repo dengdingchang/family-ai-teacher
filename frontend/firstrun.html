@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一次设置 · 爸爸老师</title>
+<style>
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; background:#f6f3ec;
+         color:#2b2620; margin:0; }
+  .wrap { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:8px 0 4px; }
+  .sub { color:#6b6257; margin:0 0 28px; }
+  .card { background:#fff; border-radius:14px; padding:22px; margin:18px 0;
+          box-shadow:0 2px 10px rgba(60,50,30,.08); }
+  .step { font-size:13px; color:#a4762a; font-weight:700; letter-spacing:.08em; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  select, input { width:100%; box-sizing:border-box; font-size:16px; padding:10px 12px;
+          border:1.5px solid #d8d2c4; border-radius:9px; background:#fff; }
+  .hint { color:#6b6257; font-size:13px; margin-top:6px; }
+  button { font-size:16px; padding:11px 20px; border:0; border-radius:9px; cursor:pointer; }
+  .primary { background:#c8842a; color:#fff; font-weight:700; }
+  .ghost { background:#eee9dd; color:#2b2620; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .row { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .msg { margin-top:14px; font-size:15px; min-height:22px; }
+  .ok { color:#1e7d32; } .err { color:#b3261e; }
+  .hidden { display:none; }
+  a.btn { display:inline-block; text-decoration:none; font-size:16px; padding:11px 20px;
+          border-radius:9px; background:#c8842a; color:#fff; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>欢迎来到爸爸老师 👋</h1>
+  <p class="sub">只需要设置一次，大约两分钟。跟着下面三步走就行。</p>
+
+  <div class="card" id="step1">
+    <div class="step">第一步</div>
+    <label for="provider">选择一个 AI 服务商</label>
+    <select id="provider">
+      <option value="deepseek">DeepSeek（国内可直接用，价格便宜）</option>
+      <option value="qwen">通义千问（阿里云）</option>
+      <option value="moonshot">Kimi / Moonshot</option>
+      <option value="openai">OpenAI 官方</option>
+      <option value="custom">其他兼容服务（自己填地址）</option>
+    </select>
+    <div id="custom-fields" class="hidden">
+      <label for="base_url">服务地址</label>
+      <input id="base_url" placeholder="例如 https://example.com/v1">
+    </div>
+    <label for="model">模型名称</label>
+    <input id="model">
+    <div class="hint" id="model-hint"></div>
+    <label for="api_key">API 密钥（Key）</label>
+    <input id="api_key" type="password" placeholder="粘贴你在服务商那里拿到的密钥" autocomplete="off">
+    <div class="hint">密钥只保存在你这台电脑上，不会上传到任何地方。
+      还没有密钥？去所选服务商的官网注册后，在「API 密钥」页面创建一个即可。</div>
+    <div class="row">
+      <button class="ghost" id="btn-test">先测试一下能不能连上</button>
+      <button class="primary" id="btn-save">保存并继续</button>
+    </div>
+    <div class="msg" id="msg1"></div>
+  </div>
+
+  <div class="card hidden" id="step2">
+    <div class="step">第二步</div>
+    <p>设置好啦！接下来录一段你的声音、拍一张照片，
+       爸爸老师就会用你的声音和样子陪孩子学习。</p>
+    <div class="row">
+      <a class="btn" href="/setup">去录制我的声音和形象</a>
+    </div>
+  </div>
+
+  <div class="card hidden" id="step3">
+    <div class="step">第三步</div>
+    <p>都准备好以后，点下面按钮进入孩子页面，就可以开始啦。</p>
+    <div class="row">
+      <a class="btn" href="/">打开孩子页面</a>
+      <a class="btn" href="/parent" style="background:#eee9dd;color:#2b2620;">打开家长页面</a>
+    </div>
+  </div>
+</div>
+<script>
+const PRESETS = {
+  deepseek: { kind: "compatible", base_url: "https://api.deepseek.com/v1",
+              model: "deepseek-chat", hint: "推荐 deepseek-chat，也可以填 deepseek-reasoner" },
+  qwen:     { kind: "compatible", base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+              model: "qwen-plus", hint: "推荐 qwen-plus；想更省钱可以填 qwen-turbo" },
+  moonshot: { kind: "compatible", base_url: "https://api.moonshot.cn/v1",
+              model: "moonshot-v1-8k", hint: "也可以填 kimi-latest 等你在平台开通的模型" },
+  openai:   { kind: "openai", base_url: "https://api.openai.com/v1",
+              model: "gpt-4o-mini", hint: "推荐 gpt-4o-mini（便宜够用），或 gpt-4o" },
+  custom:   { kind: "compatible", base_url: "", model: "",
+              hint: "填服务商给你的模型名称" },
+};
+const $ = id => document.getElementById(id);
+function applyPreset() {
+  const p = PRESETS[$("provider").value];
+  $("custom-fields").classList.toggle("hidden", $("provider").value !== "custom");
+  if ($("provider").value !== "custom") $("base_url").value = p.base_url;
+  $("model").value = p.model;
+  $("model-hint").textContent = p.hint;
+}
+$("provider").addEventListener("change", applyPreset);
+applyPreset();
+loadCurrent();
+
+let currentRevision = null;
+async function loadCurrent() {
+  try {
+    const r = await fetch("/api/parent/models");
+    if (!r.ok) return;
+    const s = await r.json();
+    currentRevision = s.revision;
+    if (s.base_url) {
+      const match = Object.keys(PRESETS).find(k => PRESETS[k].base_url === s.base_url);
+      $("provider").value = match || "custom";
+      applyPreset();
+      if (!match) $("base_url").value = s.base_url;
+    }
+    if (s.model) $("model").value = s.model;
+  } catch (e) { /* 向导照常可用，保存时后端会再校验 */ }
+}
+function payload() {
+  const p = PRESETS[$("provider").value];
+  return {
+    provider: p.kind,
+    base_url: $("provider").value === "custom" || p.kind === "compatible"
+      ? $("base_url").value.trim() : p.base_url,
+    model: $("model").value.trim(),
+    api_key: $("api_key").value.trim(),
+    revision: currentRevision,
+  };
+}
+function showMsg(text, ok) {
+  $("msg1").textContent = text;
+  $("msg1").className = "msg " + (ok ? "ok" : "err");
+}
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || ("出错了（" + r.status + "）"));
+  return data;
+}
+$("btn-test").addEventListener("click", async () => {
+  $("btn-test").disabled = true; showMsg("正在连接测试……", true);
+  try {
+    await postJSON("/api/parent/models/test", payload());
+    showMsg("✅ 连上了！这个密钥可以用，点「保存并继续」吧。", true);
+  } catch (e) {
+    showMsg("❌ 没连上：" + e.message + "。检查一下密钥有没有粘错、服务商账户里有没有余额。", false);
+  }
+  $("btn-test").disabled = false;
+});
+$("btn-save").addEventListener("click", async () => {
+  $("btn-save").disabled = true; showMsg("正在保存……", true);
+  try {
+    const saved = await postJSON("/api/parent/models", payload());
+    if (saved.revision) currentRevision = saved.revision;
+    showMsg("✅ 已保存！", true);
+    $("step2").classList.remove("hidden");
+    $("step3").classList.remove("hidden");
+    $("step2").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    showMsg("❌ 保存失败：" + e.message, false);
+  }
+  $("btn-save").disabled = false;
+});
+</script>
+</body>
+</html>

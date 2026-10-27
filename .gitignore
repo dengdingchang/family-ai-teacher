@@ -24,3 +24,6 @@ output/
 frontend/nathan-avatar.jpg
 frontend/nathan-avatar-neutral.png
 frontend/nathan-idle.mp4
+
+# 小白版一键启动的本地运行环境
+.venv/
