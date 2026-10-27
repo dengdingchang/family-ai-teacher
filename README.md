@@ -77,25 +77,54 @@ Family AI Teacher takes the opposite bet: a *familiar* parent's voice,
 
 ## Quick start
 
-```powershell
-git clone https://github.com/dengdingchang/family-ai-teacher.git
-cd family-ai-teacher
-copy .env.example .env   # fill in your LLM endpoint + key
-.\scripts\start.ps1
+**The only thing you ever provide yourself is an LLM API key.**
+Everything else — environment, dependencies, configuration — is automated.
+
+### Option A — let your AI agent install it (recommended)
+
+Paste this into Claude Code, Codex, Cursor, or any coding agent:
+
+```text
+Install Family AI Teacher for me:
+1. git clone https://github.com/dengdingchang/family-ai-teacher.git and cd into it.
+2. Check Python 3.11+ is available (python3 --version / py --version).
+3. Run: python3 launcher.py   (on Windows: py launcher.py, or double-click the .bat file)
+   The launcher creates an isolated .venv, installs the web dependencies from
+   requirements.txt, generates .env, and starts the app. It never touches my
+   system Python. Nothing else needs installing for the light mode.
+4. Wait until GET http://127.0.0.1:8760/health returns 200.
+5. Open http://127.0.0.1:8760/firstrun in my browser and STOP.
+   I will enter my own LLM API key in that local setup page myself.
+   Do not ask me to paste the key into this chat, and do not write the key
+   into any file yourself.
+6. After I confirm the key is saved, verify:
+   GET /api/parent/models reports "api_key_configured": true and
+   GET /api/health/llm is ok. Then open the child page
+   http://127.0.0.1:8760/ for me.
+Notes: keep the app bound to 127.0.0.1 — it is child-facing and has no LAN
+auth layer. Speech and avatar services are optional; without them the app
+runs in a light mode with built-in lessons and on-screen interaction.
 ```
 
-Then open the local parent page to enroll a parent's voice and portrait,
-and the child page to start a session.
+### Option B — do it yourself (about two minutes)
 
-Requirements: Windows + PowerShell 7, Python (see `requirements.txt`),
-Node for the test suite. A GPU is recommended for streaming TTS/avatar;
-CPU fallbacks are built in.
+1. Clone or download this repository.
+2. Windows: double-click **启动爸爸老师.bat**. Any OS: `python launcher.py`.
+3. Your browser opens the setup wizard at `http://127.0.0.1:8760/firstrun`:
+   pick a provider (presets for OpenAI, DeepSeek, Tongyi/Qwen, Kimi/Moonshot,
+   or any OpenAI-compatible endpoint), paste your API key, click **Test**,
+   then **Save**. The key is stored only in the local `.env` file.
+4. Follow the wizard's link to enroll the parent's voice and portrait
+   (`/setup`), then open the child page (`/`).
+
+Requirements: Python 3.11+. A GPU is recommended for streaming TTS/avatar;
+CPU fallbacks are built in. Node is only needed for the test suite.
 
 ## Roadmap
 
 - Face-centering / liveness checks during parent enrollment
 - Multi-family accounts with per-family data isolation
-- Packaged installer (no manual environment setup)
+- ~~Packaged installer~~ shipped in v0.2 as the one-click launcher + setup wizard
 - More course packs and languages
 
 ## Development
