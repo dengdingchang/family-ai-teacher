@@ -22,14 +22,14 @@ function Initialize-FamilyAiEnvironment {
 
     $python = $env:FAMILY_AI_PYTHON
     if ([string]::IsNullOrWhiteSpace($python)) {
-        $python = 'X:\AI\local\qwen3-tts-runtime311\.venv\Scripts\python.exe'
+        $python = Join-Path $ProjectRoot 'runtime\qwen3-tts-runtime\.venv\Scripts\python.exe'
     }
     if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
         throw "Backend Python was not found: $python"
     }
 
-    $qwenSite = 'X:\AI\local\qwen3-tts-runtime311\.venv\Lib\site-packages'
-    $omniSite = 'X:\AI\OmniVoice-Studio\.venv\Lib\site-packages'
+    $qwenSite = Join-Path $ProjectRoot 'runtime\qwen3-tts-runtime\.venv\Lib\site-packages'
+    $omniSite = Join-Path $ProjectRoot 'runtime\omnivoice-studio\.venv\Lib\site-packages'
     $env:PYTHONPATH = "$ProjectRoot;$qwenSite;$omniSite"
     $env:PYTHONUTF8 = '1'
     $env:PYTHONIOENCODING = 'utf-8'

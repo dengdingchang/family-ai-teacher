@@ -194,11 +194,11 @@ class Settings:
             imagegen_jobs_dir=_runtime_path_env("IMAGEGEN_JOBS_DIR", "imagegen-jobs"),
             stt_python=_path_env(
                 "STT_PYTHON",
-                r"X:\AI\faster-whisper-offline\python-3.10.11-embed-amd64\python.exe",
+                str(PROJECT_ROOT / "runtime/faster-whisper-venv/Scripts/python.exe"),
             ),
             stt_model_path=_path_env(
                 "STT_MODEL_PATH",
-                r"X:\AI\faster-whisper-offline\models\models--Systran--faster-whisper-base\snapshots\ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+                str(PROJECT_ROOT / "runtime/faster-whisper-models/faster-whisper-base"),
             ),
             stt_language=os.getenv("STT_LANGUAGE", "zh").strip() or "zh",
             stt_compute_type=os.getenv("STT_COMPUTE_TYPE", "int8").strip() or "int8",
@@ -207,23 +207,23 @@ class Settings:
             stt_fallback_model_path=Path(stt_fallback).expanduser() if stt_fallback else None,
             tts_python=_path_env(
                 "TTS_PYTHON",
-                r"X:\AI\local\qwen3-tts-runtime311\.venv\Scripts\python.exe",
+                str(PROJECT_ROOT / "runtime/qwen3-tts-runtime/.venv/Scripts/python.exe"),
             ),
             tts_runner=_path_env(
                 "TTS_RUNNER",
-                r"X:\AI\local\qwen3-tts-runtime311\qwen3_clone.py",
+                str(PROJECT_ROOT / "runtime/qwen3-tts-runtime/qwen3_clone.py"),
             ),
             tts_model=_path_env(
                 "TTS_MODEL",
-                r"X:\AI\local\qwen3-tts-models\Qwen3-TTS-12Hz-1.7B-Base",
+                str(PROJECT_ROOT / "runtime/qwen3-tts-models/Qwen3-TTS-12Hz-1.7B-Base"),
             ),
             tts_ref_audio=_path_env(
                 "TTS_REF_AUDIO",
-                r"X:\UserData\Desktop\暴富工具素材\08_配音\raw\nathan_voice_v2_reference.wav",
+                str(PROJECT_ROOT / "runtime/voice/reference.wav"),
             ),
             tts_ref_text_file=_path_env(
                 "TTS_REF_TEXT_FILE",
-                r"X:\AI\local\qwen3-tts-runtime311\nathan_reference_matrix.json",
+                str(PROJECT_ROOT / "runtime/voice/reference.json"),
             ),
             tts_ref_text=os.getenv("TTS_REF_TEXT", "").strip(),
             tts_language=os.getenv("TTS_LANGUAGE", "Chinese").strip() or "Chinese",
