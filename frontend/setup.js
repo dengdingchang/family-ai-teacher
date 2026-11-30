@@ -276,11 +276,11 @@ async function deleteIdentity() {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.detail || "删除没有完成");
-    $("identityState").textContent = "当前使用：原有爸爸老师";
+    $("identityState").textContent = "当前使用：默认爸爸老师";
     $("deleteIdentity").hidden = true;
     resetPreview();
     showStep("ready");
-    status("已删除家长形象和声音特征，孩子页面刷新后恢复原有老师。");
+    status("已删除家长形象和声音特征，孩子页面刷新后恢复默认老师。");
   } catch (error) { status(error.message, true); }
 }
 
@@ -292,7 +292,7 @@ $("activate").addEventListener("click", () => void activate());
 $("deleteIdentity").addEventListener("click", () => void deleteIdentity());
 window.addEventListener("pagehide", () => { clearInterval(captureTimer); stopTracks(); releaseAudio(); if (recordingUrl) URL.revokeObjectURL(recordingUrl); if (previewUrl) URL.revokeObjectURL(previewUrl); });
 void fetch("/api/parent/enrollment").then((response) => response.json()).then((result) => {
-  $("identityState").textContent = result.active ? "当前使用：你的形象和声音" : "当前使用：原有爸爸老师";
+  $("identityState").textContent = result.active ? "当前使用：你的形象和声音" : "当前使用：默认爸爸老师";
   $("deleteIdentity").hidden = !result.active;
   if (!result.voice_supported) status("当前声音模式还不能启用家长录制，请先联系管理员。", true);
 }).catch(() => { $("identityState").textContent = "当前形象暂时无法读取"; });
